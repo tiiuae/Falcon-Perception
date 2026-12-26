@@ -101,12 +101,14 @@ def _parse_tool_call(text: str) -> dict | None:
     if not m:
         return None
     raw = m.group(1).strip()
-    # Models occasionally emit an extra closing brace (e.g. `}}}` instead of `}}`).
-    raw = raw.replace("}}}", "}}")
     try:
-        return json.loads(raw)
+        call, end = json.JSONDecoder().raw_decode(raw)
     except json.JSONDecodeError:
         return None
+    # Some models append one extra brace. Only tolerate it after a complete object.
+    if not isinstance(call, dict) or raw[end:].strip() not in ("", "}"):
+        return None
+    return call
 
 
 # ---------------------------------------------------------------------------
