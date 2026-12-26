@@ -114,12 +114,7 @@ class VLMClient:
         """Convert PIL images in messages to base64 image_url content items."""
         processed = []
         for msg in messages:
-            role = msg.get("role")
             content = msg.get("content")
-
-            if isinstance(content, str):
-                processed.append({"role": role, "content": content})
-                continue
 
             if isinstance(content, list):
                 new_content = []
@@ -138,7 +133,7 @@ class VLMClient:
                     else:
                         new_content.append(item)
 
-                processed.append({"role": role, "content": new_content})
+                processed.append({**msg, "content": new_content})
             else:
                 processed.append(msg)
 
